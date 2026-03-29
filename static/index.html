@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Network Traffic Monitoring Dashboard</title>
+<meta charset="UTF-8">
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg,#26c550,#65982a);
+    padding:20px;
+    color:#111;
+}
+
+h1{
+    text-align:center;
+    color:#131111;
+    margin-bottom:20px;
+}
+
+/* ===== ALL CARDS IN ONE LINE ===== */
+.cards{
+    display:grid;
+    grid-template-columns: repeat(6,1fr);
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#fff;
+    padding:10px;
+    border-radius:6px;
+    box-shadow:0 5px 10px rgba(132,173,39,0.2);
+    text-align:center;
+    font-size:13px;
+}
+
+.card h3{
+    margin:3px 0;
+    color:#555;
+    font-size:14px;
+}
+
+.card span{
+    font-size:18px;
+    font-weight:bold;
+}
+
+.alert{
+    color:#b91c1c;
+    font-weight:bold;
+}
+
+/* ===== TABLE ===== */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    border-radius:10px;
+    overflow:hidden;
+}
+th,td{
+    padding:8px;
+    font-size:13px;
+    border-bottom:1px solid #ddd;
+    text-align:center;
+}
+th{background:#e5e7eb}
+.active{color:green;font-weight:bold}
+
+/* ===== GRAPH ===== */
+.graph-box{
+    background:#fff;
+    padding:15px;
+    border-radius:10px;
+    margin-top:25px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Network Traffic Monitoring Dashboard</h1>
+
+<!-- ===== ALL CARDS ===== -->
+<div class="cards">
+    <div class="card"><h3>CPU Usage</h3><span id="cpu">-</span>%</div>
+    <div class="card"><h3>RAM Usage</h3><span id="ram">-</span>%</div>
+    <div class="card"><h3>Disk Usage</h3><span id="disk">-</span>%</div>
+    <div class="card"><h3>Traffic (Bytes)</h3><span id="traffic">-</span></div>
+
+    <div class="card">
+        <h3>System Status</h3>
+        <p id="sysStatus">Inactive</p>
+    </div>
+
+    <div class="card">
+        <h3>Alerts</h3>
+        <p class="alert" id="alertBox">No alerts</p>
+    </div>
+</div>
+
+<!-- ===== DATE LOAD ===== -->
+Date:
+<input type="date" id="tableDate">
+<button onclick="loadTable()">Load Data</button>
+
+<!-- ===== TABLE ===== -->
+<table id="dataTable">
+<thead>
+<tr>
+<th>Login</th><th>Status</th><th>CPU</th><th>RAM</th>
+<th>Disk</th><th>Processes</th><th>Connections</th>
+<th>Sent</th><th>Received</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<!-- ===== GRAPH ===== -->
+<div class="graph-box">
+<h3>Network Traffic Graph</h3>
+Date:
+<input type="date" id="date">
+From:
+<input type="time" id="start" value="00:00">
+To:
+<input type="time" id="end" value="23:59">
+<button onclick="loadGraph()">Show Graph</button>
+<canvas id="trafficChart" height="120"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let chart;
+
+async function loadTable(){
+    const date=document.getElementById("tableDate").value;
+    if(!date){alert("Select date");return;}
+
+    const res=await fetch(`/data?date=${date}`);
+    const data=await res.json();
+    const tbody=document.querySelector("#dataTable tbody");
+    tbody.innerHTML="";
+
+    if(data.length===0){alert("No data");return;}
+
+    const last=data[data.length-1];
+
+    document.getElementById("cpu").innerText=last.cpu_usage_percent;
+    document.getElementById("ram").innerText=last.ram_usage_percent;
+    document.getElementById("disk").innerText=last.disk_usage_percent;
+    document.getElementById("traffic").innerText=
+        Number(last.bytes_sent)+Number(last.bytes_received);
+
+    document.getElementById("sysStatus").innerText="🟢 Active";
+
+    if(last.cpu_usage_percent>80 || last.ram_usage_percent>85){
+        document.getElementById("alertBox").innerText="High CPU/RAM usage!";
+    }else{
+        document.getElementById("alertBox").innerText="No alerts";
+    }
+
+    data.forEach(r=>{
+        tbody.innerHTML+=`
+        <tr>
+        <td>${r.login_time}</td>
+        <td class="active">${r.status}</td>
+        <td>${r.cpu_usage_percent}</td>
+        <td>${r.ram_usage_percent}</td>
+        <td>${r.disk_usage_percent}</td>
+        <td>${r.process_count}</td>
+        <td>${r.active_connections}</td>
+        <td>${r.bytes_sent}</td>
+        <td>${r.bytes_received}</td>
+        </tr>`;
+    });
+}
+
+async function loadGraph(){
+    const d=document.getElementById("date").value;
+    const s=document.getElementById("start").value;
+    const e=document.getElementById("end").value;
+
+    const res=await fetch(`/traffic?date=${d}&start=${s}&end=${e}`);
+    const data=await res.json();
+    if(data.length===0){alert("No traffic");return;}
+
+    if(chart)chart.destroy();
+    chart=new Chart(document.getElementById("trafficChart"),{
+        type:"line",
+        data:{
+            labels:data.map(x=>x.time),
+            datasets:[
+                {label:"Bytes Sent",data:data.map(x=>x.sent),borderWidth:2},
+                {label:"Bytes Received",data:data.map(x=>x.recv),borderWidth:2}
+            ]
+        }
+    });
+}
+</script>
+
+</body>
+</html>

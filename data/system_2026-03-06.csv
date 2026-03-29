@@ -1,0 +1,6 @@
+username,hostname,login_time,logout_time,status,cpu_usage_percent,ram_usage_percent,disk_usage_percent,process_count,active_connections,bytes_sent,bytes_received,os_info,mac_address,local_ip,accessed_website_ips,security_status
+HP,LAPTOP-M92R6DKH,23:06:34,,Active,57.1,88.3,97.7,280,252,6640635,57428683,Windows 11,c0:18:03:25:b0:1f,192.168.1.6,None,Firewall Enabled
+HP,LAPTOP-M92R6DKH,23:11:35,,Active,14.3,92.5,92.9,290,208,13039178,158011663,Windows 11,c0:18:03:25:b0:1f,192.168.1.6,None,Firewall Enabled
+HP,LAPTOP-M92R6DKH,23:16:36,,Active,14.0,88.6,92.9,287,188,18351151,160467593,Windows 11,c0:18:03:25:b0:1f,192.168.1.6,None,Firewall Enabled
+HP,LAPTOP-M92R6DKH,23:21:37,,Active,48.9,85.6,94.0,293,159,21497160,161837099,Windows 11,c0:18:03:25:b0:1f,192.168.1.6,None,Firewall Enabled
+HP,LAPTOP-M92R6DKH,23:26:38,,Active,24.5,91.4,92.7,284,157,23022815,162742769,Windows 11,c0:18:03:25:b0:1f,192.168.1.6,None,Firewall Enabled

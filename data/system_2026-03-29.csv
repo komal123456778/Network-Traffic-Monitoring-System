@@ -1,0 +1,2 @@
+username,hostname,login_time,logout_time,status,cpu_usage_percent,ram_usage_percent,disk_usage_percent,process_count,active_connections,bytes_sent,bytes_received,protocols,os_info,mac_address,local_ip,accessed_website_ips,security_status
+HP,LAPTOP-M92R6DKH,18:51:27,,Active,35.2,90.3,28.1,320,190,21343775,330884401,"TCP,UDP,HTTP",Windows 11,c0:18:03:25:b0:1f,192.168.1.5,None,Firewall Enabled
